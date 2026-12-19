@@ -1,17 +1,35 @@
 #include "DroneSMS.h"
-#include "ReentryCollision.h"
+#include <iostream>
+#include <stdexcept>
 
-DroneSMS::DroneSMS(int droneCount, int deficitThreshold) {
-    this->droneCount = droneCount;
-    this->deficitThreshold = deficitThreshold;
-};
+DroneSMS::DroneSMS(int droneCount, int deficitThreshold)
+    : reentryCollision(*this), myQueue(7, 0), qDeficit(7, 0),
+      deficitThreshold(deficitThreshold), droneCount(droneCount) {
+    // Queue counts start at zero until the actual formation is assigned.
+}
+
+void DroneSMS::validateQueueState() const {
+    if (myQueue.size() < 7 || qDeficit.size() < 7) {
+        throw std::logic_error("Queue state must have seven rows");
+    }
+}
 
 void DroneSMS::exitQueue(std::vector<int> exitQ) {
     // exitQ contain a vector of drones entering the display
     // leaving the queue
     std::cout<<"exitQueue called\n";
-    for(int i = 0; i < 6; i++){
-        myQueue[i] -= 1;
+    validateQueueState();
+    if (exitQ.size() < 6) {
+        throw std::invalid_argument("Exit queue must contain six row counts");
+    }
+    // Validate all departures before making any changes.
+    for (int i = 0; i < 6; ++i) {
+        if (exitQ[i] < 0 || exitQ[i] > myQueue[i]) {
+            throw std::invalid_argument("Exit count exceeds available drones");
+        }
+    }
+    for (int i = 0; i < 6; ++i) {
+        myQueue[i] -= exitQ[i];
     }
 }
 
@@ -20,8 +38,13 @@ void DroneSMS::enterQueue(std::vector<int> enterQ) {
     // and back into queue
     std::cout<<"smartQueue called\n";
 
+    validateQueueState();
+    if (enterQ.size() < 7) {
+        throw std::invalid_argument("Entry queue must contain seven row counts");
+    }
+
     if (enterQ[6] == 0) {
-        sendQueue2(myQueue[6]);
+        reentryCollision.sendQueue2(myQueue[6]);
     }
     int upperRow, lowerRow;
     bool upperGain, lowerGain;
@@ -32,8 +55,8 @@ void DroneSMS::enterQueue(std::vector<int> enterQ) {
         upperRow = i+1;
         lowerRow = i-1;
 
-        upperGain = enterQ[upperRow];  // upper neighbor
-        lowerGain = enterQ[lowerRow];  // lower neighbor
+        upperGain = i < 5 && enterQ[upperRow];  // check bounds before access
+        lowerGain = i > 0 && enterQ[lowerRow];
 
         // if both nearby row has deficit and no gain
         if (i >= 1 && !lowerGain
@@ -76,12 +99,17 @@ void DroneSMS::updateQueue(std::vector<int> newQueue){
     // updates the actual queue
     // uses int instead of bool to handle negative value such as losing queue exiting
     std::cout<<"updateQueue called\n";
+    validateQueueState();
+    if (newQueue.size() < 6) {
+        throw std::invalid_argument("Queue update must contain six row counts");
+    }
     for(int i = 0; i < 6; i++){
         if(newQueue[i]) myQueue[i] += newQueue[i];
     }
 }
 
-void DroneSMS::moveTo(vector3 newQueue) {
+void DroneSMS::moveTo(vector3 newPos) {
+    // Placeholder: actual flight commands are not implemented yet.
+    (void)newPos;
     std::cout<<"moveTo called\n";
-
 }

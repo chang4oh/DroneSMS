@@ -5,6 +5,9 @@
 // Function declarations
 class DroneSMS {
 private:
+    ReentryCollision reentryCollision;
+    void validateQueueState() const;
+
 public:
     std::vector<int> myQueue;
     std::vector<int> qDeficit;
@@ -14,6 +17,12 @@ public:
                             // since 3 is the deficit threshold, so it should be prioritized to fill
     int droneCount;
     DroneSMS(int droneCount, int deficitThreshold);
+
+    // ReentryCollision stores a reference to its owning DroneSMS instance.
+    DroneSMS(const DroneSMS&) = delete;
+    DroneSMS& operator=(const DroneSMS&) = delete;
+    DroneSMS(DroneSMS&&) = delete;
+    DroneSMS& operator=(DroneSMS&&) = delete;
     void exitQueue(std::vector<int> exitQ);
     void enterQueue(std::vector<int> enterQ);
     void updateQueue(std::vector<int> newQueue);

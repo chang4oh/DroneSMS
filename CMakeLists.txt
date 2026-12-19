@@ -11,3 +11,5 @@ add_executable(
     DroneSMS.cpp
     ReentryCollision.cpp
 )
+
+target_compile_features(my_program PRIVATE cxx_std_11)

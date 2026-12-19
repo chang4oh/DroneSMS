@@ -39,7 +39,7 @@ The prototype considers six primary queue rows for balancing and a seventh row f
 
 ### Requirements
 
-- C++ compiler
+- C++11 or later compiler
 - CMake 3.15 or later
 - Git
 
@@ -58,7 +58,7 @@ Run the executable on Linux or macOS:
 
 On Windows, run `build/my_program.exe` (or `build/Debug/my_program.exe` when using a multi-configuration generator such as Visual Studio).
 
-> **Development status:** The current source is an early prototype and contains unresolved build and integration issues. These commands describe the intended build process; successful compilation is not yet established. The movement function is a placeholder, and the entry point does not yet execute a complete drone show.
+> **Development status:** The prototype builds with a C++11-compatible compiler. The movement function remains a placeholder, queue counts start at zero until populated with actual drone counts, and the entry point does not yet execute a complete drone show. The collision and queue logic requires further simulation and validation before physical deployment.
 
 ## Future Development
 
